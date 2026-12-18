@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { buildStats, clampNumber, formatTime, getModeFromHash, getNextPomodoroState } from '../timer-utils.js';
+import { clampNumber, formatTime, getModeFromHash } from '../js/time.js';
+import { buildStats } from '../js/statistics.js';
+import { getNextPomodoroState } from '../js/pomodoro.js';
 
 assert.equal(formatTime(0), '00:00');
 assert.equal(formatTime(65.1), '01:06');
@@ -9,19 +11,28 @@ assert.equal(clampNumber('-5', 1, 20), 1);
 assert.equal(getModeFromHash('#pomodoro'), 'pomodoro');
 assert.equal(getModeFromHash('#unknown', 'stopwatch'), 'stopwatch');
 assert.deepEqual(
-  getNextPomodoroState({ phase: 'focus', session: 4 }, { sessionsBeforeLongBreak: 4, longBreakMinutes: 20, shortBreakMinutes: 5, focusSeconds: 1500 }),
+  getNextPomodoroState(
+    { phase: 'focus', session: 4 },
+    { sessionsBeforeLongBreak: 4, longBreakMinutes: 20, shortBreakMinutes: 5, focusSeconds: 1500 }
+  ),
   { phase: 'long', session: 4, total: 1200 }
 );
 assert.deepEqual(
-  getNextPomodoroState({ phase: 'short', session: 2 }, { sessionsBeforeLongBreak: 4, longBreakMinutes: 15, shortBreakMinutes: 5, focusSeconds: 1800 }),
+  getNextPomodoroState(
+    { phase: 'short', session: 2 },
+    { sessionsBeforeLongBreak: 4, longBreakMinutes: 15, shortBreakMinutes: 5, focusSeconds: 1800 }
+  ),
   { phase: 'focus', session: 3, total: 1800 }
 );
 assert.deepEqual(
-  buildStats([
-    { mode: 'pomodoro', duration: 1500, day: '2026-07-18' },
-    { mode: 'interval', duration: 600, day: '2026-07-18' },
-    { mode: 'countdown', duration: 300, day: '2026-07-15' }
-  ], new Date('2026-07-18T12:00:00Z')),
+  buildStats(
+    [
+      { mode: 'pomodoro', duration: 1500, day: '2026-07-18' },
+      { mode: 'interval', duration: 600, day: '2026-07-18' },
+      { mode: 'countdown', duration: 300, day: '2026-07-15' }
+    ],
+    new Date(2026, 6, 18, 12)
+  ),
   {
     allSessions: 3,
     todaySessions: 2,
