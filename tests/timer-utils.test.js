@@ -1,3 +1,4 @@
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clampNumber, formatTime, getModeFromHash } from '../js/time.js';
 import { buildStats } from '../js/statistics.js';
@@ -45,3 +46,13 @@ assert.deepEqual(
 );
 
 console.log('timer utils tests passed');
+
+test('history CSV is scoped to the selected day and keeps spreadsheet text inert', async () => {
+  const { historyCsv } = await import('../js/statistics.js');
+  const h = [{day:'2026-01-02', at:Date.UTC(2026,0,2), mode:'countdown', kind:'work',duration:120,name:'=HYPERLINK("x")',task:{name:'Test', category:'Work'}}, {day:'2026-01-03',at:Date.UTC(2026,0,3),duration:15}];
+  const csv = historyCsv(h,'2026-01-02');
+  assert.match(csv,/duration_seconds/);
+  assert.match(csv, /"120"/);
+  assert.ok(csv.includes("'=HYPERLINK"));
+  assert.ok(!csv.includes('2026-01-03'));
+});
