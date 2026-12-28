@@ -56,3 +56,12 @@ test('history CSV is scoped to the selected day and keeps spreadsheet text inert
   assert.ok(csv.includes("'=HYPERLINK"));
   assert.ok(!csv.includes('2026-01-03'));
 });
+
+test('text routine parses multi-step names, time and limits',async()=>{
+ const {parseStepList,scenarioPlan}=await import('../js/scenarios.js');
+ const steps=parseStepList('Focus — 25:00\nBreak - 05:00\nReview — 1:00:30');
+ assert.deepEqual(steps.map(s=>s.seconds),[1500,300,3630]);
+ assert.equal(scenarioPlan({name:'Demo',steps,from:1,to:2,repeats:2}).length,5);
+ assert.throws(()=>parseStepList('Wrong — 0:99'));
+ assert.throws(()=>parseStepList('Too late — 25:00:00'));
+});
